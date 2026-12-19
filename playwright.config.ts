@@ -29,7 +29,19 @@ export default defineConfig({
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    
+     // Execute tests without opening the browser window
+ 
+headless:true,
+
+  // Capture a screenshot when a test fails
+  screenshot:'only-on-failure',
+
+  // Record video and retain it only for failed tests
+  video:'retain-on-failure',
+
+  // Capture traces during the first retry
+ trace:'on-first-retry',
   },
 
   /* Configure projects for major browsers */
