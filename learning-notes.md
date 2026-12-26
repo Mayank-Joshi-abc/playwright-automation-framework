@@ -284,3 +284,248 @@ Avoid adding Docker, databases, Allure, cloud testing, or extra abstractions jus
 - Mistake / fix:
 - Review next:
 ```
+---
+
+# Playwright Framework Learning: Login Automation
+
+## 1. Page Object Model (POM)
+
+### What?
+A design pattern that separates page interactions from test scenarios.
+
+### Why?
+- Centralizes locators.
+- Reduces duplicate code.
+- Makes maintenance easier.
+- Allows reuse across multiple tests.
+
+### Example
+
+```typescript
+export class LoginPage {
+  readonly username: Locator;
+  readonly password: Locator;
+  readonly loginButton: Locator;
+}
+```
+
+### Interview Question
+Why should locators be maintained inside Page Objects?
+
+---
+
+## 2. TypeScript Locator Type
+
+```typescript
+readonly username: Locator;
+```
+
+- `Locator` is a Playwright type.
+- `readonly` prevents property reassignment.
+- The locator can still be used to interact with elements.
+
+Example:
+
+```typescript
+this.username = page.locator('[data-test="username"]');
+```
+
+---
+
+## 3. Reusable Login Method
+
+```typescript
+async login(username: string, password: string) {
+  await this.username.fill(username);
+  await this.password.fill(password);
+  await this.loginButton.click();
+}
+```
+
+### Key Learning
+
+Use method parameters instead of hardcoded values.
+
+Correct:
+
+```typescript
+await loginPage.login('standard_user', 'secret_sauce');
+```
+
+Avoid hardcoding credentials inside the reusable method.
+
+---
+
+## 4. Playwright Locators
+
+### By Role
+
+```typescript
+page.getByRole('textbox', { name: 'Username' });
+```
+
+Uses the element's accessibility role and accessible name.
+
+### By Placeholder
+
+```typescript
+page.getByPlaceholder('Username');
+```
+
+### By ID
+
+```typescript
+page.locator('#user-name');
+```
+
+### By Test Attribute
+
+```typescript
+page.locator('[data-test="username"]');
+```
+
+### By XPath
+
+```typescript
+page.locator('//input[@id="user-name"]');
+```
+
+### Important
+
+`getByRole()` does not search by HTML `id`, `name`, or `type` attributes directly.
+
+---
+
+## 5. Assertions
+
+### Visibility
+
+```typescript
+await expect(page.locator('[data-test="error"]')).toBeVisible();
+```
+
+Checks whether an element is visible.
+
+### Exact Text
+
+```typescript
+await expect(page.locator('[data-test="error"]'))
+  .toHaveText('Expected error message');
+```
+
+Checks the expected text.
+
+### URL
+
+```typescript
+await expect(page).toHaveURL(/inventory\.html/);
+```
+
+The `/.../` syntax represents a regular expression.
+
+`\.` matches a literal period.
+
+---
+
+## 6. Test Filtering with --grep
+
+Example:
+
+```bash
+npx playwright test login.spec.ts --project=chromium --grep "Successful login"
+```
+
+### Important Learning
+
+`--grep` can match the full test identification, including the file path.
+
+Since our file is named `login.spec.ts`, using:
+
+```bash
+--grep "login"
+```
+
+also selected the unrelated Playwright website test.
+
+To select specific scenarios:
+
+```bash
+--grep "Successful login|Login with invalid"
+```
+
+The `|` means OR in regular expressions.
+
+### Windows CMD
+
+Use double quotes around arguments containing spaces.
+
+---
+
+## 7. Git Staging and Diff
+
+### Check Changes
+
+```bash
+git status
+```
+
+### Stage Specific Files
+
+```bash
+git add pages/LoginPage.ts tests/login.spec.ts
+```
+
+### View Unstaged Changes
+
+```bash
+git diff
+```
+
+### View Staged Changes
+
+```bash
+git diff --cached
+```
+
+### View Staged Summary
+
+```bash
+git diff --cached --stat
+```
+
+### Key Learning
+
+- `git add` stages changes.
+- `git diff --cached` shows what is staged.
+- `git commit` records staged changes.
+- `git push` uploads commits to GitHub.
+
+---
+
+## 8. Positive and Negative Testing
+
+### Positive Test
+
+Valid credentials should allow login.
+
+### Negative Test
+
+Invalid credentials should display an appropriate error.
+
+### Best Practice
+
+Verify the expected result, not merely that an action completed.
+
+---
+
+## 9. Revision Questions
+
+1. What is the advantage of Page Object Model?
+2. What is the difference between `Page` and `Locator`?
+3. Why should reusable methods accept parameters?
+4. What is the difference between `toBeVisible()` and `toHaveText()`?
+5. Why did `--grep "login"` initially execute three tests?
+6. What does `git diff --cached --stat` show?
+7. What is the difference between `git add`, `git commit`, and `git push`?
+
+---
